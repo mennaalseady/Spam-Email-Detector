@@ -1,0 +1,2569 @@
+<div id="spam-scanner-root" dir="ltr" lang="eng">
+  <style>
+    #spam-scanner-root {
+      --ink: #0f1a21;
+      --ink-panel: #16252e;
+      --ink-panel-2: #1c2f3a;
+      --paper: #eae0c4;
+      --paper-line: #c9bb93;
+      --gold: #4ba6f1;
+      --red: #b23a34;
+      --red-soft: #e7b4ae;
+      --green: #3e6b57;
+      --green-soft: #b9d4c6;
+      --text: #ede7d6;
+      --text-dim: #9fb0ae;
+      --mono: "SFMono-Regular", Consolas, Menlo, "Courier New", monospace;
+      --sans: "Segoe UI", Tahoma, Geneva, Arial, sans-serif;
+
+      all: initial;
+      box-sizing: border-box;
+      display: block;
+      font-family: var(--sans);
+      background: var(--ink);
+      color: var(--text);
+      border-radius: 18px;
+      padding: 0;
+      overflow: hidden;
+      border: 1px solid #223540;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+    #spam-scanner-root * {
+      box-sizing: border-box;
+    }
+    #spam-scanner-root .wrap {
+      padding: 28px 30px 30px;
+    }
+
+    /* header */
+    #spam-scanner-root .eyebrow {
+      font-family: var(--mono);
+      letter-spacing: 0.18em;
+      font-size: 11px;
+      color: var(--gold);
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    #spam-scanner-root .eyebrow::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--gold);
+      box-shadow: 0 0 8px var(--gold);
+    }
+    #spam-scanner-root h1 {
+      margin: 10px 0 6px;
+      font-size: 30px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      color: var(--text);
+    }
+    #spam-scanner-root .sub {
+      color: var(--text-dim);
+      font-size: 14.5px;
+      line-height: 1.9;
+      max-width: 620px;
+      margin-bottom: 22px;
+    }
+    #spam-scanner-root .sub b {
+      color: var(--paper);
+      font-weight: 700;
+    }
+
+    /* postmark divider */
+    #spam-scanner-root .postline {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 4px 0 22px;
+      color: var(--paper-line);
+    }
+    #spam-scanner-root .postline .dashes {
+      flex: 1;
+      height: 1px;
+      background-image: repeating-linear-gradient(
+        90deg,
+        var(--paper-line) 0 6px,
+        transparent 6px 12px
+      );
+      opacity: 0.55;
+    }
+    #spam-scanner-root .postline span {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      letter-spacing: 0.12em;
+      color: var(--text-dim);
+    }
+
+    /* input card */
+    #spam-scanner-root .card {
+      background: var(--ink-panel);
+      border: 1px solid #24404c;
+      border-radius: 14px;
+      padding: 18px;
+    }
+    #spam-scanner-root textarea {
+      width: 100%;
+      min-height: 120px;
+      resize: vertical;
+      background: var(--ink-panel-2);
+      border: 1px solid #2a4954;
+      border-radius: 10px;
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 15px;
+      line-height: 1.7;
+      padding: 14px 16px;
+      outline: none;
+      direction: auto;
+    }
+    #spam-scanner-root textarea::placeholder {
+      color: #5e7278;
+    }
+    #spam-scanner-root textarea:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(198, 160, 48, 0.15);
+    }
+
+    #spam-scanner-root .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    #spam-scanner-root .chip {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      background: transparent;
+      border: 1px dashed #3a5763;
+      color: var(--text-dim);
+      padding: 6px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      direction: ltr;
+    }
+    #spam-scanner-root .chip:hover {
+      border-color: var(--gold);
+      color: var(--paper);
+    }
+
+    #spam-scanner-root .actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 16px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    #spam-scanner-root .scan-btn {
+      font-family: var(--sans);
+      font-weight: 700;
+      font-size: 15px;
+      background: var(--gold);
+      color: #1b1404;
+      border: none;
+      padding: 12px 26px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition:
+        transform 0.12s ease,
+        box-shadow 0.12s ease;
+      box-shadow: 0 6px 0 #8a6e1d;
+    }
+    #spam-scanner-root .scan-btn:hover {
+      transform: translateY(-1px);
+    }
+    #spam-scanner-root .scan-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #8a6e1d;
+    }
+    #spam-scanner-root .scan-btn:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+    #spam-scanner-root .privacy-note {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--text-dim);
+      direction: ltr;
+      text-align: left;
+    }
+
+    /* result area */
+    #spam-scanner-root .result {
+      margin-top: 22px;
+      display: none;
+    }
+    #spam-scanner-root .result.show {
+      display: block;
+    }
+
+    #spam-scanner-root .result-grid {
+      display: grid;
+      grid-template-columns: 150px 1fr;
+      gap: 20px;
+      align-items: stretch;
+    }
+    @media (max-width: 620px) {
+      #spam-scanner-root .result-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* stamp */
+    #spam-scanner-root .stamp-box {
+      background: var(--paper);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      position: relative;
+      overflow: hidden;
+    }
+    #spam-scanner-root .stamp-box::before {
+      content: "";
+      position: absolute;
+      inset: 6px;
+      border: 2px dashed var(--paper-line);
+      border-radius: 8px;
+    }
+    #spam-scanner-root .stamp {
+      font-family: Georgia, "Times New Roman", serif;
+      font-weight: 900;
+      font-size: 26px;
+      letter-spacing: 0.06em;
+      padding: 8px 14px;
+      border: 4px solid currentColor;
+      border-radius: 6px;
+      transform: rotate(-9deg) scale(0.4);
+      opacity: 0;
+      transition:
+        transform 0.38s cubic-bezier(0.2, 1.6, 0.4, 1),
+        opacity 0.25s ease;
+      text-transform: uppercase;
+      direction: ltr;
+    }
+    #spam-scanner-root .stamp.settle {
+      transform: rotate(-9deg) scale(1);
+      opacity: 0.92;
+    }
+    #spam-scanner-root .stamp.spam {
+      color: var(--red);
+    }
+    #spam-scanner-root .stamp.ham {
+      color: var(--green);
+    }
+
+    /* confidence + meta */
+    #spam-scanner-root .meta {
+      background: var(--ink-panel);
+      border: 1px solid #24404c;
+      border-radius: 12px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 10px;
+    }
+    #spam-scanner-root .meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    #spam-scanner-root .meta-label {
+      font-size: 13px;
+      color: var(--text-dim);
+    }
+    #spam-scanner-root .meta-value {
+      font-family: var(--mono);
+      font-size: 13px;
+      direction: ltr;
+    }
+    #spam-scanner-root .gauge {
+      height: 10px;
+      border-radius: 999px;
+      background: #24404c;
+      overflow: hidden;
+      position: relative;
+    }
+    #spam-scanner-root .gauge-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      transition: width 0.5s ease;
+    }
+    #spam-scanner-root .gauge-fill.spam {
+      background: linear-gradient(90deg, #7a2b27, var(--red));
+    }
+    #spam-scanner-root .gauge-fill.ham {
+      background: linear-gradient(90deg, #2c4c3f, var(--green));
+    }
+
+    /* highlighted text */
+    #spam-scanner-root .highlight-title {
+      margin-top: 20px;
+      font-size: 12.5px;
+      color: var(--text-dim);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    #spam-scanner-root .legend {
+      display: flex;
+      gap: 14px;
+      direction: ltr;
+      font-family: var(--mono);
+      font-size: 10.5px;
+    }
+    #spam-scanner-root .legend span {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    #spam-scanner-root .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    #spam-scanner-root .dot.r {
+      background: var(--red);
+    }
+    #spam-scanner-root .dot.g {
+      background: var(--green);
+    }
+
+    #spam-scanner-root .highlight-box {
+      margin-top: 8px;
+      background: var(--ink-panel-2);
+      border: 1px solid #2a4954;
+      border-radius: 10px;
+      padding: 14px 16px;
+      font-size: 14.5px;
+      line-height: 2.1;
+      direction: ltr;
+      text-align: left;
+    }
+    #spam-scanner-root .tok {
+      padding: 1px 3px;
+      border-radius: 4px;
+    }
+    #spam-scanner-root .tok.pos1 {
+      background: rgba(178, 58, 52, 0.18);
+    }
+    #spam-scanner-root .tok.pos2 {
+      background: rgba(178, 58, 52, 0.34);
+    }
+    #spam-scanner-root .tok.neg1 {
+      background: rgba(62, 107, 87, 0.22);
+    }
+    #spam-scanner-root .tok.neg2 {
+      background: rgba(62, 107, 87, 0.38);
+    }
+
+    #spam-scanner-root footer {
+      margin-top: 22px;
+      padding-top: 14px;
+      border-top: 1px solid #223540;
+      font-size: 11.5px;
+      color: var(--text-dim);
+      line-height: 1.9;
+    }
+  </style>
+
+  <div class="wrap">
+    <div class="eyebrow">Spam Detection Center · AI Mail Scanner</div>
+    <h1>SMS & Email Spam Detector</h1>
+    <div class="sub">
+      Paste any SMS or email message, and the model will instantly analyze it
+      right in your browser. Powered by a Logistic Regression model trained on
+      over 5,000 real-world messages, it also explains its prediction by
+      highlighting the words that influenced the decision the most.
+    </div>
+
+    <div class="postline">
+      <span>SORT · SCAN · CLASSIFY</span>
+      <div class="dashes"></div>
+    </div>
+
+    <div class="card">
+      <textarea
+        id="ssInput"
+        placeholder="Type or paste an SMS or email message here..."
+      >
+Congratulations! You have won a FREE $1000 Walmart Gift Card. Click here to claim now!!!</textarea
+      >
+      <div class="chips">
+        <button
+          class="chip"
+          data-msg="Congratulations! You have won a FREE $1000 Walmart Gift Card. Click here to claim now!!!"
+        >
+          Example: Obvious Spam
+        </button>
+        <button
+          class="chip"
+          data-msg="Hey, are we still meeting for lunch tomorrow around 1pm?"
+        >
+          Example: Normal Message
+        </button>
+        <button
+          class="chip"
+          data-msg="URGENT! Your mobile number has won 5000 pounds, call 09061701461 now to claim your prize"
+        >
+          Example: urgent scam
+        </button>
+        <button
+          class="chip"
+          data-msg="Ok lar... I'll call you back after class, don't worry about it"
+        >
+          Example : Normal Chat
+        </button>
+      </div>
+      <div class="actions">
+        <button class="scan-btn" id="ssScanBtn">Analyze Message</button>
+        <div class="privacy-note">
+          runs 100% client-side · no data leaves your browser
+        </div>
+      </div>
+    </div>
+
+    <div class="result" id="ssResult">
+      <div class="result-grid">
+        <div class="stamp-box">
+          <div class="stamp" id="ssStamp">SPAM</div>
+        </div>
+        <div class="meta">
+          <div class="meta-row">
+            <span class="meta-label">Prediction</span>
+            <span class="meta-value" id="ssLabel">—</span>
+          </div>
+          <div class="meta-row">
+            <span class="meta-label">Spam Confidence Score</span>
+            <span class="meta-value" id="ssPct">0%</span>
+          </div>
+          <div class="gauge"><div class="gauge-fill" id="ssGauge"></div></div>
+          <div class="meta-row">
+            <span class="meta-label">Model Accuracy on the Test Set</span>
+            <span class="meta-value">97.4% accuracy</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="highlight-title">
+        <span>How Each Word Influences the Model's Decision</span>
+        <div class="legend">
+          <span><i class="dot r"></i> pushes → spam</span>
+          <span><i class="dot g"></i> pushes → ham</span>
+        </div>
+      </div>
+      <div class="highlight-box" id="ssHighlight"></div>
+    </div>
+
+    <footer>
+      Built with TF-IDF (1,500 features) and Logistic Regression, trained on the
+      SMS Spam Collection Dataset. All predictions run entirely in your browser
+      using JavaScript, so your messages are never sent to any server or API.
+    </footer>
+  </div>
+</div>
+
+<script>
+  (function () {
+    const MODEL = {
+      v: {
+        saw: 1071,
+        guys: 509,
+        last: 660,
+        night: 843,
+        great: 501,
+        nothing: 854,
+        jus: 630,
+        tot: 1300,
+        would: 1464,
+        ask: 72,
+        cos: 254,
+        went: 1411,
+        yest: 1484,
+        out: 897,
+        already: 37,
+        mah: 737,
+        today: 1287,
+        going: 491,
+        call: 163,
+        lor: 715,
+        oh: 869,
+        really: 1020,
+        make: 739,
+        air: 30,
+        whats: 1414,
+        link: 691,
+        get: 475,
+        game: 465,
+        new: 837,
+        crazy: 266,
+        free: 445,
+        mobiles: 790,
+        must: 821,
+        go: 486,
+        txt: 1329,
+        nokia: 848,
+        collect: 227,
+        yours: 1492,
+        only: 881,
+        optout: 887,
+        txtauction: 1330,
+        easy: 357,
+        got: 497,
+        selected: 1093,
+        means: 757,
+        good: 494,
+        charge: 196,
+        camera: 170,
+        england: 370,
+        tone: 1293,
+        reply: 1032,
+        poly: 962,
+        more: 803,
+        original: 892,
+        best: 112,
+        tones: 1294,
+        gbp: 471,
+        network: 834,
+        operator: 885,
+        rates: 1009,
+        apply: 59,
+        sort: 1164,
+        code: 222,
+        acc: 4,
+        bank: 97,
+        confirm: 243,
+        ive: 619,
+        sent: 1102,
+        right: 1046,
+        person: 921,
+        dont: 336,
+        want: 1384,
+        hear: 537,
+        say: 1072,
+        what: 1412,
+        happen: 523,
+        plans: 944,
+        nxt: 862,
+        coz: 263,
+        wants: 1386,
+        come: 231,
+        down: 339,
+        ok: 870,
+        prob: 981,
+        send: 1099,
+        email: 366,
+        much: 818,
+        appreciate: 60,
+        care: 178,
+        sch: 1076,
+        neva: 835,
+        mind: 775,
+        eat: 358,
+        st: 1178,
+        thk: 1265,
+        dun: 350,
+        haf: 513,
+        told: 1290,
+        darren: 291,
+        tell: 1240,
+        shuhui: 1122,
+        there: 1256,
+        some: 1155,
+        nice: 841,
+        near: 830,
+        here: 546,
+        cinema: 213,
+        cool: 251,
+        had: 512,
+        take: 1223,
+        off: 864,
+        gonna: 493,
+        buy: 158,
+        drop: 347,
+        place: 939,
+        later: 662,
+        tonight: 1295,
+        total: 1301,
+        order: 890,
+        enough: 372,
+        havent: 534,
+        seen: 1092,
+        facebook: 399,
+        huh: 581,
+        lol: 705,
+        text: 1246,
+        when: 1415,
+        youre: 1491,
+        way: 1395,
+        thanks: 1252,
+        ringtone: 1048,
+        reference: 1025,
+        number: 859,
+        mobile: 789,
+        charged: 197,
+        arrive: 70,
+        please: 948,
+        customer: 279,
+        services: 1106,
+        yeah: 1479,
+        forgot: 440,
+        shopping: 1115,
+        once: 876,
+        shall: 1110,
+        book: 131,
+        half: 517,
+        thats: 1255,
+        how: 575,
+        long: 708,
+        has: 530,
+        since: 1132,
+        princess: 978,
+        makes: 740,
+        things: 1260,
+        have: 533,
+        all: 34,
+        christmas: 211,
+        still: 1190,
+        around: 68,
+        looking: 713,
+        pick: 930,
+        up: 1349,
+        chance: 193,
+        think: 1261,
+        da: 283,
+        wil: 1429,
+        club: 220,
+        uk: 1336,
+        each: 354,
+        week: 1403,
+        choose: 210,
+        any: 51,
+        top: 1298,
+        quality: 995,
+        message: 768,
+        need: 831,
+        ur: 1351,
+        private: 979,
+        account: 7,
+        statement: 1185,
+        shows: 1121,
+        unredeemed: 1345,
+        points: 961,
+        identifier: 590,
+        expires: 394,
+        brand: 142,
+        music: 820,
+        service: 1105,
+        live: 695,
+        player: 946,
+        phone: 925,
+        content: 249,
+        alrite: 39,
+        hows: 577,
+        goin: 490,
+        bin: 119,
+        doin: 332,
+        wanna: 1383,
+        cum: 274,
+        over: 899,
+        after: 18,
+        sorry: 1163,
+        never: 836,
+        unless: 1343,
+        one: 877,
+        kinda: 642,
+        white: 1421,
+        girls: 481,
+        other: 894,
+        something: 1158,
+        like: 688,
+        theyre: 1258,
+        look: 710,
+        uncle: 1339,
+        checking: 205,
+        month: 800,
+        shop: 1114,
+        mr: 810,
+        play: 945,
+        okay: 871,
+        boss: 135,
+        im: 595,
+        give: 482,
+        raise: 1006,
+        ill: 594,
+        believe: 111,
+        didnt: 312,
+        know: 646,
+        thurs: 1274,
+        booked: 132,
+        re: 1012,
+        again: 21,
+        needs: 832,
+        test: 1245,
+        actually: 11,
+        waiting: 1377,
+        weeks: 1407,
+        start: 1181,
+        putting: 991,
+        ad: 12,
+        home: 562,
+        first: 429,
+        daddy: 285,
+        fetch: 417,
+        ltdecimalgt: 729,
+        sounds: 1166,
+        could: 257,
+        lot: 718,
+        time: 1280,
+        spent: 1175,
+        boy: 140,
+        grins: 502,
+        dog: 330,
+        bath: 99,
+        yep: 1482,
+        fine: 425,
+        ice: 587,
+        age: 23,
+        carlos: 179,
+        says: 1074,
+        set: 1107,
+        hi: 550,
+        darlin: 289,
+        kate: 633,
+        pub: 988,
+        called: 164,
+        parents: 907,
+        drink: 344,
+        win: 1431,
+        cash: 182,
+        every: 384,
+        wk: 1441,
+        action: 10,
+        tscs: 1322,
+        custcare: 278,
+        pwk: 992,
+        morning: 804,
+        pls: 952,
+        food: 437,
+        slowly: 1145,
+        loads: 699,
+        hour: 572,
+        water: 1393,
+        yo: 1488,
+        anyone: 53,
+        ltgt: 730,
+        otherwise: 896,
+        able: 1,
+        guy: 508,
+        hold: 557,
+        somebody: 1156,
+        well: 1409,
+        armand: 66,
+        finally: 423,
+        course: 261,
+        draw: 341,
+        am: 42,
+        train: 1308,
+        back: 93,
+        staying: 1188,
+        ho: 556,
+        wednesday: 1401,
+        though: 1268,
+        fancy: 403,
+        feel: 412,
+        john: 625,
+        pain: 905,
+        catch: 186,
+        open: 884,
+        chikku: 208,
+        bt: 150,
+        nt: 856,
+        yet: 1486,
+        tried: 1313,
+        contact: 247,
+        offer: 865,
+        video: 1369,
+        handset: 521,
+        anytime: 55,
+        mins: 777,
+        unlimited: 1344,
+        camcorder: 168,
+        sitting: 1138,
+        mu: 817,
+        everyone: 385,
+        shower: 1119,
+        ll: 697,
+        five: 430,
+        pounds: 969,
+        per: 920,
+        delivery: 308,
+        tomorrow: 1292,
+        which: 1419,
+        worse: 1461,
+        heard: 538,
+        while: 1420,
+        chat: 200,
+        line: 690,
+        wan: 1381,
+        pics: 933,
+        gettin: 477,
+        pix: 937,
+        end: 367,
+        stop: 1192,
+        xxx: 1473,
+        news: 838,
+        picked: 931,
+        whos: 1424,
+        doing: 333,
+        sms: 1150,
+        room: 1054,
+        plan: 941,
+        response: 1037,
+        others: 895,
+        heart: 539,
+        always: 41,
+        who: 1422,
+        gud: 505,
+        anyway: 56,
+        cant: 175,
+        tickets: 1277,
+        quite: 1001,
+        late: 661,
+        frens: 448,
+        wif: 1427,
+        where: 1417,
+        reached: 1014,
+        talking: 1227,
+        de: 298,
+        wont: 1450,
+        evening: 382,
+        hope: 566,
+        see: 1087,
+        bit: 122,
+        lttimegt: 731,
+        fault: 409,
+        listen: 693,
+        twice: 1327,
+        let: 681,
+        noe: 847,
+        leave: 670,
+        house: 574,
+        alright: 38,
+        head: 536,
+        few: 418,
+        minutes: 779,
+        meet: 761,
+        congrats: 244,
+        wid: 1426,
+        mates: 750,
+        games: 466,
+        bx: 161,
+        day: 296,
+        use: 1355,
+        sleep: 1141,
+        site: 1137,
+        buying: 159,
+        self: 1095,
+        also: 40,
+        omg: 874,
+        yesterday: 1485,
+        dream: 342,
+        kids: 640,
+        both: 136,
+        pissed: 936,
+        about: 2,
+        even: 381,
+        mark: 745,
+        cause: 187,
+        getting: 478,
+        face: 398,
+        try: 1320,
+        figure: 420,
+        money: 799,
+        gas: 467,
+        jay: 622,
+        trying: 1321,
+        weed: 1402,
+        budget: 153,
+        people: 919,
+        hit: 551,
+        fuck: 458,
+        yes: 1483,
+        horny: 568,
+        area: 64,
+        receive: 1023,
+        search: 1081,
+        name: 826,
+        complete: 238,
+        worry: 1460,
+        film: 421,
+        stuff: 1202,
+        mate: 749,
+        watching: 1392,
+        tv: 1326,
+        somewhere: 1160,
+        asking: 76,
+        gone: 492,
+        year: 1480,
+        thanx: 1253,
+        bday: 104,
+        nite: 845,
+        life: 685,
+        question: 997,
+        hoping: 567,
+        remember: 1028,
+        alex: 33,
+        pizza: 938,
+        dnt: 327,
+        dear: 301,
+        having: 535,
+        todays: 1288,
+        claim: 214,
+        worth: 1462,
+        discount: 325,
+        vouchers: 1375,
+        savamob: 1069,
+        member: 765,
+        offers: 866,
+        cs: 272,
+        sub: 1204,
+        unsub: 1346,
+        hes: 547,
+        sad: 1061,
+        part: 909,
+        keep: 635,
+        touch: 1303,
+        real: 1019,
+        baby: 92,
+        bring: 144,
+        hurt: 584,
+        cry: 271,
+        die: 313,
+        plz: 954,
+        rose: 1055,
+        stupid: 1203,
+        miss: 780,
+        bslvyl: 149,
+        secret: 1086,
+        admirer: 15,
+        ufind: 1334,
+        rreveal: 1057,
+        thinks: 1264,
+        specialcall: 1171,
+        hello: 544,
+        finished: 428,
+        college: 229,
+        finish: 427,
+        love: 720,
+        fucking: 459,
+        myself: 823,
+        il: 593,
+        luv: 735,
+        movie: 808,
+        juz: 631,
+        minute: 778,
+        watch: 1391,
+        lar: 658,
+        interested: 608,
+        someone: 1157,
+        asked: 74,
+        dating: 295,
+        guess: 506,
+        revealed: 1042,
+        pobox: 959,
+        ls: 726,
+        away: 88,
+        system: 1221,
+        side: 1125,
+        might: 773,
+        earlier: 355,
+        reaching: 1015,
+        ahmad: 27,
+        wait: 1376,
+        begin: 110,
+        second: 1085,
+        takes: 1224,
+        happy: 528,
+        story: 1196,
+        man: 742,
+        wife: 1428,
+        wish: 1434,
+        work: 1453,
+        colleagues: 226,
+        hurts: 585,
+        bored: 133,
+        thought: 1269,
+        id: 588,
+        happened: 524,
+        anything: 54,
+        mean: 756,
+        website: 1399,
+        completely: 239,
+        em: 365,
+        round: 1056,
+        rite: 1050,
+        calls: 167,
+        cost: 255,
+        ppm: 972,
+        ave: 82,
+        vary: 1366,
+        close: 219,
+        post: 966,
+        ldn: 667,
+        wc: 1396,
+        xx: 1472,
+        shes: 1112,
+        big: 117,
+        surprise: 1217,
+        before: 109,
+        dunno: 351,
+        lei: 676,
+        help: 545,
+        texts: 1249,
+        said: 1064,
+        fantastic: 404,
+        enjoy: 371,
+        sim: 1129,
+        subscriber: 1205,
+        bonus: 129,
+        door: 337,
+        word: 1451,
+        pmsg: 957,
+        voice: 1373,
+        studying: 1201,
+        sure: 1215,
+        thing: 1259,
+        tho: 1267,
+        problem: 983,
+        talk: 1226,
+        left: 674,
+        leaving: 672,
+        soon: 1162,
+        little: 694,
+        ever: 383,
+        wanted: 1385,
+        laugh: 664,
+        far: 405,
+        knew: 645,
+        wasnt: 1389,
+        fact: 400,
+        felt: 416,
+        bad: 94,
+        clean: 216,
+        pictures: 934,
+        bed: 108,
+        throw: 1271,
+        friend: 451,
+        because: 106,
+        theres: 1257,
+        else: 364,
+        used: 1356,
+        least: 669,
+        making: 741,
+        stock: 1191,
+        trip: 1314,
+        msg: 814,
+        credit: 268,
+        sell: 1096,
+        cup: 275,
+        bus: 156,
+        dude: 349,
+        fun: 461,
+        god: 487,
+        almost: 35,
+        sat: 1067,
+        mine: 776,
+        ish: 615,
+        welcome: 1408,
+        car: 176,
+        local: 701,
+        dates: 294,
+        lots: 719,
+        registered: 1026,
+        date: 293,
+        done: 335,
+        full: 460,
+        swing: 1219,
+        changed: 195,
+        hiya: 552,
+        old: 873,
+        kiss: 644,
+        less: 678,
+        cashbalance: 183,
+        currently: 277,
+        maximize: 752,
+        cashin: 184,
+        cc: 189,
+        po: 958,
+        box: 139,
+        ring: 1047,
+        sick: 1124,
+        hurry: 583,
+        gym: 510,
+        sexy: 1109,
+        pic: 929,
+        better: 113,
+        made: 736,
+        friday: 450,
+        kind: 641,
+        oz: 901,
+        urgent: 1353,
+        awarded: 87,
+        caller: 165,
+        prize: 980,
+        nd: 829,
+        attempt: 79,
+        knw: 648,
+        dis: 324,
+        sec: 1084,
+        winner: 1433,
+        specially: 1172,
+        award: 86,
+        speak: 1169,
+        pm: 955,
+        next: 839,
+        pa: 902,
+        eh: 362,
+        naughty: 828,
+        until: 1348,
+        driving: 346,
+        ten: 1242,
+        beautiful: 105,
+        truth: 1319,
+        loved: 721,
+        ones: 878,
+        ni: 840,
+        find: 424,
+        texting: 1248,
+        reach: 1013,
+        txting: 1331,
+        yourself: 1493,
+        tomo: 1291,
+        spree: 1177,
+        won: 1446,
+        holla: 561,
+        whenever: 1416,
+        excuse: 390,
+        babe: 90,
+        without: 1439,
+        confidence: 242,
+        married: 747,
+        amp: 45,
+        birds: 120,
+        seeing: 1088,
+        teach: 1235,
+        class: 215,
+        midnight: 772,
+        wat: 1390,
+        spend: 1173,
+        amount: 44,
+        taking: 1225,
+        feb: 411,
+        india: 601,
+        hey: 548,
+        we: 1397,
+        deliver: 307,
+        th: 1250,
+        mon: 797,
+        london: 706,
+        into: 610,
+        another: 48,
+        missing: 782,
+        two: 1328,
+        ready: 1018,
+        fast: 406,
+        xy: 1474,
+        rain: 1004,
+        leh: 675,
+        gd: 472,
+        honey: 563,
+        longer: 709,
+        advice: 16,
+        whatever: 1413,
+        available: 81,
+        tel: 1239,
+        download: 340,
+        many: 743,
+        ringtones: 1049,
+        yr: 1495,
+        sir: 1133,
+        why: 1425,
+        silent: 1128,
+        couple: 260,
+        times: 1281,
+        recently: 1024,
+        rather: 1010,
+        blue: 125,
+        reason: 1021,
+        saying: 1073,
+        dat: 292,
+        meeting: 762,
+        ge: 473,
+        den: 309,
+        dinner: 319,
+        lunch: 734,
+        forget: 439,
+        smile: 1147,
+        darling: 290,
+        sister: 1135,
+        school: 1077,
+        keeping: 636,
+        via: 1368,
+        landline: 654,
+        sk: 1139,
+        girl: 480,
+        stay: 1187,
+        doesnt: 329,
+        pass: 912,
+        mood: 802,
+        came: 169,
+        paper: 906,
+        missed: 781,
+        decide: 302,
+        wot: 1463,
+        voucher: 1374,
+        frm: 454,
+        sea: 1080,
+        ya: 1475,
+        mom: 794,
+        case: 181,
+        found: 443,
+        afternoon: 19,
+        sleeping: 1142,
+        took: 1297,
+        picking: 932,
+        office: 867,
+        children: 209,
+        marriage: 746,
+        immediately: 598,
+        congratulations: 245,
+        either: 363,
+        cd: 190,
+        gift: 479,
+        entry: 375,
+        weekly: 1406,
+        tncs: 1286,
+        run: 1059,
+        walk: 1380,
+        years: 1481,
+        eve: 380,
+        party: 911,
+        si: 1123,
+        holiday: 560,
+        flights: 433,
+        inc: 600,
+        pmin: 956,
+        put: 990,
+        til: 1278,
+        shit: 1113,
+        bitch: 123,
+        check: 203,
+        hell: 542,
+        goes: 489,
+        woke: 1444,
+        cell: 192,
+        seems: 1091,
+        slept: 1143,
+        working: 1455,
+        support: 1213,
+        scream: 1078,
+        moan: 787,
+        sup: 1211,
+        youll: 1490,
+        campus: 171,
+        same: 1066,
+        early: 356,
+        shouldnt: 1117,
+        smoke: 1149,
+        friends: 452,
+        haha: 514,
+        la: 649,
+        jazz: 623,
+        oso: 893,
+        scared: 1075,
+        hmm: 554,
+        thinking: 1263,
+        thursday: 1275,
+        brought: 148,
+        ltd: 728,
+        wen: 1410,
+        pete: 923,
+        freemsg: 446,
+        tb: 1231,
+        gr: 500,
+        wkly: 1442,
+        comp: 235,
+        latest: 663,
+        job: 624,
+        lazy: 666,
+        towards: 1306,
+        net: 833,
+        wheres: 1418,
+        boytoy: 141,
+        online: 880,
+        joined: 627,
+        till: 1279,
+        cheers: 206,
+        fixed: 432,
+        cheaper: 202,
+        kept: 637,
+        telling: 1241,
+        etc: 378,
+        deep: 304,
+        barely: 98,
+        stand: 1179,
+        sunshine: 1210,
+        quiz: 1002,
+        super: 1212,
+        dvd: 353,
+        ki: 638,
+        promise: 986,
+        treat: 1311,
+        safe: 1063,
+        problems: 984,
+        most: 805,
+        lands: 655,
+        bucks: 152,
+        paid: 904,
+        through: 1270,
+        mum: 819,
+        inside: 605,
+        park: 908,
+        sit: 1136,
+        summer: 1207,
+        days: 297,
+        celebrate: 191,
+        sight: 1126,
+        snow: 1152,
+        bb: 102,
+        willing: 1430,
+        pay: 916,
+        tmr: 1285,
+        nobody: 846,
+        supposed: 1214,
+        usf: 1358,
+        oops: 883,
+        hella: 543,
+        coming: 234,
+        yay: 1478,
+        everything: 386,
+        lovely: 722,
+        gave: 468,
+        card: 177,
+        fone: 436,
+        liao: 683,
+        cars: 180,
+        wishing: 1436,
+        abiola: 0,
+        itself: 618,
+        point: 960,
+        internet: 609,
+        swt: 1220,
+        umma: 1338,
+        sale: 1065,
+        brings: 146,
+        wine: 1432,
+        lost: 717,
+        decided: 303,
+        however: 576,
+        anymore: 52,
+        sound: 1165,
+        idiot: 591,
+        bak: 95,
+        glad: 485,
+        mob: 788,
+        wq: 1467,
+        norm: 852,
+        ptone: 987,
+        bout: 138,
+        hw: 586,
+        abt: 3,
+        tht: 1273,
+        liked: 689,
+        representative: 1034,
+        between: 114,
+        guaranteed: 504,
+        address: 14,
+        places: 940,
+        medical: 759,
+        maybe: 755,
+        may: 753,
+        add: 13,
+        surely: 1216,
+        dreams: 343,
+        goodmorning: 495,
+        hr: 579,
+        happiness: 527,
+        experience: 393,
+        gods: 488,
+        spending: 1174,
+        derek: 310,
+        wana: 1382,
+        bf: 115,
+        msgs: 815,
+        kallis: 632,
+        alone: 36,
+        angry: 46,
+        urself: 1354,
+        bcoz: 103,
+        ah: 25,
+        father: 408,
+        dai: 286,
+        calling: 166,
+        noon: 850,
+        cover: 262,
+        hot: 571,
+        wake: 1378,
+        crave: 265,
+        hai: 515,
+        ham: 518,
+        met: 770,
+        town: 1307,
+        busy: 157,
+        forward: 441,
+        normal: 853,
+        pretty: 976,
+        pussy: 989,
+        buzz: 160,
+        ass: 78,
+        mail: 738,
+        plus: 953,
+        january: 621,
+        gay: 469,
+        national: 827,
+        rate: 1008,
+        cheap: 201,
+        match: 748,
+        turn: 1324,
+        cancel: 172,
+        true: 1316,
+        lemme: 677,
+        comin: 233,
+        world: 1457,
+        lose: 716,
+        aight: 28,
+        wow: 1466,
+        timing: 1282,
+        aft: 17,
+        pg: 924,
+        luck: 732,
+        weekend: 1404,
+        posted: 967,
+        fb: 410,
+        outside: 898,
+        waking: 1379,
+        living: 696,
+        partner: 910,
+        join: 626,
+        planned: 942,
+        company: 236,
+        ard: 63,
+        thank: 1251,
+        orchard: 889,
+        fr: 444,
+        sending: 1100,
+        within: 1438,
+        min: 774,
+        mm: 785,
+        ans: 49,
+        information: 604,
+        small: 1146,
+        hook: 564,
+        disturb: 326,
+        unsubscribe: 1347,
+        imagine: 596,
+        mite: 784,
+        family: 402,
+        merry: 767,
+        loving: 724,
+        wondering: 1449,
+        smiling: 1148,
+        pleased: 949,
+        inform: 603,
+        colour: 230,
+        south: 1167,
+        tampa: 1228,
+        price: 977,
+        rental: 1031,
+        friendship: 453,
+        hanging: 522,
+        yup: 1498,
+        cm: 221,
+        thnk: 1266,
+        different: 315,
+        messages: 769,
+        replying: 1033,
+        terms: 1244,
+        visit: 1371,
+        notice: 855,
+        nah: 825,
+        coins: 224,
+        thru: 1272,
+        isnt: 616,
+        sun: 1208,
+        loan: 700,
+        wats: 1394,
+        stopped: 1193,
+        hrs: 580,
+        tea: 1234,
+        eating: 360,
+        moms: 796,
+        qatar: 993,
+        tonite: 1296,
+        fyi: 464,
+        funny: 462,
+        izzit: 620,
+        fingers: 426,
+        trust: 1318,
+        song: 1161,
+        photo: 927,
+        accept: 5,
+        comes: 232,
+        moment: 795,
+        wks: 1443,
+        heavy: 540,
+        lik: 687,
+        cute: 281,
+        lucky: 733,
+        none: 849,
+        pound: 968,
+        btnationalrate: 151,
+        fight: 419,
+        youve: 1494,
+        rent: 1030,
+        balance: 96,
+        mid: 771,
+        march: 744,
+        del: 306,
+        brother: 147,
+        lets: 682,
+        collection: 228,
+        zed: 1499,
+        yun: 1497,
+        frnd: 455,
+        frnds: 456,
+        sweet: 1218,
+        awesome: 89,
+        happening: 525,
+        possible: 965,
+        under: 1340,
+        rock: 1052,
+        words: 1452,
+        explain: 395,
+        tm: 1284,
+        started: 1182,
+        pray: 973,
+        cud: 273,
+        that: 1254,
+        review: 1043,
+        hours: 573,
+        cat: 185,
+        cold: 225,
+        texted: 1247,
+        ago: 24,
+        kb: 634,
+        tired: 1283,
+        lect: 673,
+        definitely: 305,
+        dogging: 331,
+        locations: 702,
+        direct: 321,
+        uks: 1337,
+        largest: 659,
+        okie: 872,
+        feeling: 413,
+        din: 318,
+        yrs: 1496,
+        aint: 29,
+        together: 1289,
+        sign: 1127,
+        show: 1118,
+        important: 599,
+        announcement: 47,
+        break: 143,
+        store: 1195,
+        semester: 1098,
+        geeee: 474,
+        euro: 379,
+        final: 422,
+        copy: 252,
+        password: 914,
+        wap: 1387,
+        pc: 918,
+        probably: 982,
+        worries: 1459,
+        months: 801,
+        cream: 267,
+        ntt: 857,
+        cr: 264,
+        enter: 373,
+        tc: 1232,
+        poor: 964,
+        lmao: 698,
+        leaves: 671,
+        na: 824,
+        saturday: 1068,
+        birthday: 121,
+        showing: 1120,
+        drugs: 348,
+        lab: 650,
+        current: 276,
+        ends: 369,
+        arent: 65,
+        credits: 269,
+        seem: 1089,
+        write: 1468,
+        instead: 606,
+        respond: 1036,
+        meant: 758,
+        cafe: 162,
+        hav: 532,
+        vl: 1372,
+        fat: 407,
+        checked: 204,
+        wed: 1400,
+        ladies: 651,
+        info: 602,
+        result: 1039,
+        yar: 1477,
+        phones: 926,
+        mths: 816,
+        cross: 270,
+        txts: 1332,
+        mobileupd: 791,
+        competition: 237,
+        become: 107,
+        forever: 438,
+        future: 463,
+        present: 974,
+        doctor: 328,
+        couldnt: 258,
+        holding: 559,
+        nw: 861,
+        eatin: 359,
+        special: 1170,
+        eg: 361,
+        costa: 256,
+        await: 83,
+        sae: 1062,
+        tcs: 1233,
+        max: 751,
+        ppl: 971,
+        page: 903,
+        hands: 520,
+        exam: 388,
+        hop: 565,
+        cine: 212,
+        lesson: 679,
+        seriously: 1104,
+        paying: 917,
+        update: 1350,
+        sense: 1101,
+        difficult: 316,
+        complimentary: 240,
+        yijue: 1487,
+        inviting: 613,
+        sometimes: 1159,
+        slow: 1144,
+        hard: 529,
+        er: 376,
+        hmmm: 555,
+        feet: 415,
+        contacted: 248,
+        looked: 711,
+        monday: 798,
+        sucks: 1206,
+        issues: 617,
+        bother: 137,
+        change: 194,
+        lady: 652,
+        feels: 414,
+        mrt: 812,
+        station: 1186,
+        totally: 1302,
+        drive: 345,
+        babes: 91,
+        straight: 1197,
+        tick: 1276,
+        goodnight: 496,
+        details: 311,
+        guide: 507,
+        reading: 1017,
+        quit: 1000,
+        lessons: 680,
+        training: 1309,
+        bill: 118,
+        forwarded: 442,
+        fix: 431,
+        simply: 1131,
+        random: 1007,
+        joke: 628,
+        expensive: 392,
+        muz: 822,
+        tree: 1312,
+        nope: 851,
+        valued: 1365,
+        computer: 241,
+        mayb: 754,
+        pilates: 935,
+        following: 435,
+        gets: 476,
+        dad: 284,
+        omw: 875,
+        meh: 763,
+        wishes: 1435,
+        hospital: 570,
+        simple: 1130,
+        don: 334,
+        understand: 1341,
+        wonder: 1447,
+        digital: 317,
+        aiyo: 31,
+        rem: 1027,
+        hee: 541,
+        lookin: 712,
+        oredi: 891,
+        orange: 888,
+        whole: 1423,
+        hungry: 582,
+        xmas: 1471,
+        motorola: 806,
+        bluetooth: 126,
+        double: 338,
+        gotta: 499,
+        selection: 1094,
+        mode: 792,
+        ex: 387,
+        read: 1016,
+        dead: 299,
+        bathe: 100,
+        wonderful: 1448,
+        auction: 80,
+        chennai: 207,
+        trouble: 1315,
+        travel: 1310,
+        during: 352,
+        works: 1456,
+        numbers: 860,
+        meds: 760,
+        kick: 639,
+        list: 692,
+        tat: 1230,
+        cancer: 173,
+        boring: 134,
+        askin: 75,
+        worried: 1458,
+        short: 1116,
+        mrng: 811,
+        street: 1198,
+        al: 32,
+        freephone: 447,
+        quick: 999,
+        extra: 396,
+        cbe: 188,
+        smth: 1151,
+        tour: 1305,
+        sofa: 1154,
+        starting: 1183,
+        weather: 1398,
+        social: 1153,
+        horrible: 569,
+        daily: 287,
+        wun: 1470,
+        project: 985,
+        ta: 1222,
+        starts: 1184,
+        wrong: 1469,
+        answer: 50,
+        valentine: 1362,
+        rs: 1058,
+        click: 217,
+        hand: 519,
+        wit: 1437,
+        hgsuite: 549,
+        hl: 553,
+        questions: 998,
+        ha: 511,
+        uni: 1342,
+        power: 970,
+        warm: 1388,
+        nigeria: 842,
+        step: 1189,
+        tuesday: 1323,
+        gb: 470,
+        ipod: 614,
+        mp: 809,
+        holder: 558,
+        using: 1359,
+        giving: 484,
+        screaming: 1079,
+        country: 259,
+        against: 22,
+        loyalty: 725,
+        goto: 498,
+        login: 704,
+        save: 1070,
+        eyes: 397,
+        plenty: 951,
+        space: 1168,
+        gives: 483,
+        move: 807,
+        strong: 1199,
+        fri: 449,
+        sis: 1134,
+        wouldnt: 1465,
+        flirt: 434,
+        rcvd: 1011,
+        role: 1053,
+        polys: 963,
+        season: 1083,
+        ride: 1045,
+        thinkin: 1262,
+        ending: 368,
+        quoting: 1003,
+        standard: 1180,
+        app: 58,
+        boo: 130,
+        seemed: 1090,
+        ure: 1352,
+        learn: 668,
+        buns: 155,
+        teasing: 1238,
+        king: 643,
+        nyt: 863,
+        idea: 589,
+        mei: 764,
+        workin: 1454,
+        results: 1040,
+        asap: 71,
+        qp: 994,
+        intro: 611,
+        light: 686,
+        hair: 516,
+        ugh: 1335,
+        tariffs: 1229,
+        players: 947,
+        uve: 1361,
+        invited: 612,
+        landsroww: 656,
+        tenerife: 1243,
+        user: 1357,
+        log: 703,
+        onto: 882,
+        awaiting: 84,
+        pleasure: 950,
+        arms: 67,
+        gt: 503,
+        oni: 879,
+        serious: 1103,
+        weekends: 1405,
+        body: 127,
+        laptop: 657,
+        battery: 101,
+        bugis: 154,
+        deal: 300,
+        sex: 1108,
+        return: 1041,
+        lonely: 707,
+        tough: 1304,
+        yahoo: 1476,
+        exams: 389,
+        planning: 943,
+        especially: 377,
+        hp: 578,
+        mo: 786,
+        asleep: 77,
+        often: 868,
+        valid: 1364,
+        wiv: 1440,
+        woman: 1445,
+        happens: 526,
+        cannot: 174,
+        type: 1333,
+        amazing: 43,
+        opt: 886,
+        joking: 629,
+        ve: 1367,
+        connection: 246,
+        land: 653,
+        dint: 320,
+        correct: 253,
+        frndship: 457,
+        bold: 128,
+        damn: 288,
+        idk: 592,
+        hasnt: 531,
+        turns: 1325,
+        running: 1060,
+        fall: 401,
+        bid: 116,
+        entered: 374,
+        receipt: 1022,
+        request: 1035,
+        press: 975,
+        sport: 1176,
+        photos: 928,
+        nights: 844,
+        selling: 1097,
+        vikky: 1370,
+        study: 1200,
+        died: 314,
+        yoga: 1489,
+        looks: 714,
+        cuz: 282,
+        past: 915,
+        passed: 913,
+        num: 858,
+        reward: 1044,
+        aha: 26,
+        usually: 1360,
+        valentines: 1363,
+        april: 61,
+        rest: 1038,
+        remove: 1029,
+        access: 6,
+        bringing: 145,
+        road: 1051,
+        tear: 1237,
+        slave: 1140,
+        black: 124,
+        knows: 647,
+        loverboy: 723,
+        ache: 8,
+        arrange: 69,
+        sunday: 1209,
+        lt: 727,
+        coffee: 223,
+        anyways: 57,
+        clock: 218,
+        own: 900,
+        truly: 1317,
+        charges: 198,
+        raining: 1005,
+        searching: 1082,
+        directly: 322,
+        across: 9,
+        ar: 62,
+        library: 684,
+        awake: 85,
+        men: 766,
+        insurance: 607,
+        shell: 1111,
+        imma: 597,
+        cut: 280,
+        contract: 250,
+        queen: 996,
+        mistake: 783,
+        model: 793,
+        personal: 922,
+        askd: 73,
+        team: 1236,
+        stoptxt: 1194,
+        expect: 391,
+        charity: 199,
+        mrw: 813,
+        law: 665,
+        dirty: 323,
+        aftr: 20,
+        torch: 1299,
+      },
+      i: [
+        7.37915, 6.55247, 4.59768, 6.32933, 7.71563, 7.71563, 7.71563, 6.28054,
+        7.71563, 7.12784, 7.71563, 6.10619, 7.5333, 7.37915, 6.68601, 7.24562,
+        7.5333, 6.61701, 5.07657, 6.49185, 7.71563, 5.41304, 7.37915, 6.49185,
+        6.84016, 6.06697, 7.37915, 7.71563, 6.14701, 7.37915, 7.5333, 7.37915,
+        7.37915, 7.37915, 4.03176, 6.76011, 6.68601, 5.13541, 6.43469, 7.71563,
+        5.29971, 5.58739, 4.21912, 7.71563, 7.71563, 5.74154, 7.02248, 7.5333,
+        5.99286, 7.5333, 6.92717, 4.78177, 7.37915, 6.92717, 5.21419, 6.68601,
+        6.10619, 7.71563, 7.5333, 6.18957, 7.24562, 7.71563, 7.71563, 6.55247,
+        6.92717, 7.24562, 7.71563, 7.71563, 5.43324, 7.71563, 7.24562, 7.37915,
+        5.19793, 7.5333, 6.32933, 7.37915, 7.02248, 7.71563, 7.12784, 6.32933,
+        7.5333, 6.76011, 7.24562, 6.68601, 7.37915, 7.37915, 6.61701, 6.02923,
+        6.28054, 6.76011, 5.15068, 7.37915, 6.28054, 4.65223, 6.06697, 7.37915,
+        7.5333, 6.84016, 7.5333, 7.02248, 7.12784, 7.5333, 7.02248, 7.12784,
+        7.24562, 6.61701, 6.06697, 7.5333, 6.06697, 5.43324, 7.5333, 6.68601,
+        5.89108, 5.92387, 6.32933, 7.5333, 7.93877, 5.92387, 7.37915, 7.5333,
+        7.5333, 6.43469, 5.71415, 7.5333, 7.37915, 7.37915, 7.37915, 7.37915,
+        7.37915, 6.43469, 7.37915, 6.49185, 7.02248, 6.32933, 7.5333, 7.37915,
+        6.61701, 7.24562, 6.76011, 5.5184, 6.84016, 6.61701, 7.37915, 6.55247,
+        6.38062, 7.71563, 7.5333, 6.68601, 7.71563, 7.37915, 6.49185, 7.37915,
+        7.24562, 7.5333, 7.24562, 7.5333, 6.18957, 6.49185, 5.49642, 7.37915,
+        7.71563, 7.71563, 7.71563, 3.45013, 6.28054, 6.68601, 6.76011, 6.38062,
+        6.92717, 6.49185, 6.23402, 7.37915, 7.37915, 7.37915, 7.71563, 4.96835,
+        5.85933, 7.02248, 5.45386, 6.92717, 7.71563, 6.92717, 5.45386, 7.71563,
+        7.71563, 7.71563, 7.12784, 6.55247, 7.5333, 7.5333, 7.24562, 7.71563,
+        7.5333, 6.14701, 6.49185, 7.37915, 6.76011, 7.02248, 7.71563, 8.22645,
+        5.76972, 7.37915, 7.71563, 5.99286, 7.5333, 7.24562, 7.24562, 7.37915,
+        7.02248, 7.5333, 6.61701, 7.12784, 7.5333, 7.71563, 5.0484, 5.7987,
+        7.71563, 7.37915, 7.93877, 6.68601, 6.61701, 7.71563, 6.23402, 7.24562,
+        7.93877, 7.71563, 7.93877, 6.32933, 6.49185, 7.02248, 6.76011, 4.27521,
+        6.55247, 6.84016, 5.58739, 7.24562, 6.76011, 7.71563, 7.37915, 7.5333,
+        7.24562, 7.12784, 7.93877, 7.02248, 7.02248, 7.12784, 7.71563, 5.33608,
+        7.71563, 6.84016, 7.71563, 5.85933, 7.37915, 7.02248, 5.19793, 5.95777,
+        7.71563, 5.41304, 7.5333, 7.5333, 6.76011, 6.84016, 7.71563, 6.84016,
+        7.5333, 6.92717, 6.84016, 7.71563, 6.76011, 7.24562, 7.71563, 7.93877,
+        7.02248, 7.71563, 6.92717, 7.5333, 7.71563, 7.02248, 7.12784, 5.56386,
+        7.24562, 7.37915, 7.5333, 4.80328, 6.23402, 7.24562, 7.71563, 7.71563,
+        7.71563, 6.84016, 7.71563, 7.02248, 6.18957, 6.61701, 7.71563, 6.76011,
+        4.34833, 5.92387, 6.61701, 7.24562, 7.24562, 5.12037, 7.37915, 6.84016,
+        7.37915, 7.71563, 7.5333, 7.93877, 6.49185, 6.32933, 7.71563, 6.43469,
+        5.19793, 7.24562, 7.71563, 6.92717, 7.24562, 7.37915, 7.5333, 6.02923,
+        7.5333, 6.92717, 7.71563, 7.71563, 6.18957, 7.37915, 7.24562, 7.5333,
+        7.12784, 6.23402, 7.37915, 7.37915, 7.24562, 5.13541, 6.49185, 5.68748,
+        4.0168, 7.37915, 6.84016, 5.61149, 6.92717, 5.82856, 7.24562, 7.24562,
+        6.61701, 6.55247, 6.49185, 6.68601, 7.02248, 6.43469, 5.61149, 6.10619,
+        7.37915, 7.37915, 6.84016, 6.76011, 6.06697, 6.23402, 5.92387, 7.37915,
+        7.37915, 7.02248, 6.92717, 6.61701, 6.28054, 7.12784, 6.76011, 5.99286,
+        7.37915, 7.24562, 7.37915, 5.85933, 6.14701, 7.37915, 7.37915, 6.55247,
+        7.37915, 7.24562, 7.24562, 7.71563, 6.68601, 5.54087, 6.28054, 6.14701,
+        5.37382, 6.61701, 6.14701, 7.12784, 7.12784, 7.5333, 7.37915, 7.71563,
+        7.71563, 7.5333, 6.76011, 7.71563, 7.02248, 7.37915, 6.49185, 7.12784,
+        7.02248, 7.71563, 6.55247, 7.02248, 7.5333, 6.61701, 7.02248, 7.24562,
+        7.71563, 7.5333, 7.5333, 7.5333, 5.49642, 6.84016, 7.71563, 7.93877,
+        7.02248, 7.93877, 5.76972, 7.71563, 7.12784, 7.12784, 6.68601, 6.68601,
+        5.31773, 5.71415, 7.71563, 5.82856, 6.68601, 5.61149, 7.5333, 7.5333,
+        7.24562, 7.5333, 7.5333, 7.5333, 7.02248, 6.49185, 7.12784, 6.92717,
+        6.23402, 7.24562, 7.37915, 7.12784, 6.92717, 4.30778, 7.02248, 7.71563,
+        7.02248, 6.92717, 7.12784, 5.71415, 5.76972, 6.84016, 7.24562, 6.92717,
+        7.12784, 7.71563, 6.18957, 6.68601, 6.43469, 6.23402, 7.37915, 7.5333,
+        7.71563, 6.55247, 7.02248, 7.02248, 7.12784, 7.5333, 7.37915, 7.37915,
+        6.84016, 7.5333, 7.5333, 3.68316, 6.84016, 7.24562, 5.63618, 6.32933,
+        6.49185, 6.68601, 4.98126, 7.5333, 7.24562, 7.37915, 4.0168, 6.38062,
+        7.5333, 6.28054, 6.38062, 4.41979, 6.84016, 5.5184, 4.21308, 6.76011,
+        7.24562, 4.23131, 7.5333, 7.02248, 6.49185, 4.98126, 7.12784, 7.24562,
+        5.82856, 5.68748, 5.92387, 7.5333, 6.28054, 5.89108, 6.92717, 7.24562,
+        5.021, 6.49185, 5.74154, 7.71563, 6.68601, 5.92387, 7.93877, 7.24562,
+        7.71563, 7.5333, 7.71563, 6.43469, 6.68601, 7.24562, 7.37915, 7.37915,
+        5.33608, 6.68601, 4.98126, 7.5333, 6.76011, 3.34113, 5.68748, 5.7987,
+        6.49185, 6.10619, 7.02248, 6.18957, 7.5333, 7.12784, 7.24562, 7.71563,
+        5.82856, 5.49642, 4.8142, 6.02923, 4.89425, 7.5333, 4.88241, 7.02248,
+        7.12784, 6.76011, 6.92717, 7.37915, 7.5333, 6.84016, 7.71563, 7.71563,
+        5.85933, 7.37915, 4.52104, 7.37915, 7.71563, 7.71563, 4.88241, 7.24562,
+        7.71563, 7.71563, 7.24562, 6.61701, 6.14701, 6.49185, 6.02923, 4.0368,
+        7.12784, 5.63618, 7.5333, 7.24562, 6.14701, 6.49185, 7.12784, 7.37915,
+        6.43469, 7.37915, 7.93877, 7.24562, 6.18957, 7.37915, 6.84016, 7.71563,
+        7.71563, 7.24562, 4.24989, 3.48733, 7.5333, 7.5333, 7.12784, 6.32933,
+        7.5333, 7.37915, 6.76011, 7.71563, 7.37915, 7.37915, 7.24562, 7.93877,
+        7.24562, 7.5333, 5.85933, 7.5333, 7.02248, 7.71563, 7.24562, 6.76011,
+        6.92717, 7.5333, 7.12784, 5.35477, 7.37915, 7.5333, 6.92717, 7.71563,
+        5.82856, 7.71563, 6.18957, 7.5333, 7.5333, 7.37915, 6.02923, 6.38062,
+        7.5333, 6.92717, 7.71563, 5.39324, 7.37915, 7.37915, 7.37915, 7.37915,
+        7.71563, 6.61701, 7.12784, 7.71563, 6.23402, 7.02248, 4.10471, 7.37915,
+        6.92717, 7.12784, 7.71563, 7.71563, 7.5333, 6.76011, 6.14701, 7.5333,
+        7.71563, 7.02248, 5.7987, 7.71563, 5.23072, 5.56386, 4.99433, 6.10619,
+        7.24562, 7.71563, 7.5333, 7.37915, 7.5333, 6.92717, 5.68748, 7.37915,
+        6.61701, 7.71563, 6.06697, 6.14701, 6.23402, 7.24562, 7.37915, 6.76011,
+        7.12784, 5.29971, 6.32933, 6.06697, 7.5333, 5.49642, 7.24562, 7.71563,
+        4.17757, 7.5333, 5.89108, 7.02248, 7.5333, 6.92717, 6.18957, 6.06697,
+        7.71563, 6.92717, 7.5333, 6.92717, 7.37915, 7.37915, 7.71563, 7.12784,
+        7.71563, 5.18193, 7.5333, 7.71563, 5.74154, 7.12784, 6.06697, 7.71563,
+        7.5333, 6.06697, 7.24562, 4.52104, 7.24562, 6.68601, 5.95777, 6.61701,
+        4.49675, 7.37915, 6.92717, 7.5333, 6.61701, 7.5333, 7.5333, 7.5333,
+        7.02248, 6.84016, 4.24989, 7.5333, 6.84016, 7.02248, 5.95777, 6.10619,
+        6.28054, 7.02248, 6.43469, 4.96835, 6.84016, 6.28054, 6.10619, 5.6615,
+        6.84016, 7.24562, 7.93877, 7.37915, 7.12784, 6.84016, 7.02248, 7.24562,
+        7.71563, 5.85933, 6.84016, 6.23402, 6.49185, 6.49185, 6.84016, 7.5333,
+        7.71563, 5.28201, 5.85933, 7.12784, 7.5333, 7.71563, 7.37915, 7.71563,
+        5.39324, 6.61701, 7.12784, 7.5333, 7.5333, 5.95777, 5.85933, 5.95777,
+        6.76011, 5.56386, 6.68601, 6.28054, 5.35477, 6.49185, 6.61701, 7.5333,
+        7.71563, 7.24562, 7.5333, 7.37915, 6.55247, 4.82525, 7.02248, 6.84016,
+        7.5333, 7.5333, 6.84016, 7.02248, 7.24562, 7.24562, 7.02248, 5.54087,
+        5.95777, 6.92717, 7.5333, 4.98126, 5.39324, 6.32933, 7.24562, 7.02248,
+        6.49185, 7.37915, 6.84016, 7.5333, 7.02248, 7.5333, 5.31773, 6.92717,
+        6.92717, 7.02248, 4.90622, 6.61701, 6.68601, 6.32933, 7.5333, 6.92717,
+        7.5333, 7.12784, 5.7987, 7.12784, 7.5333, 6.02923, 7.12784, 4.44987,
+        7.02248, 7.37915, 6.18957, 6.92717, 5.85933, 4.78177, 6.68601, 5.33608,
+        6.76011, 5.76972, 7.37915, 4.93061, 7.71563, 6.06697, 7.12784, 6.43469,
+        5.76972, 7.93877, 7.24562, 6.76011, 7.5333, 7.02248, 5.85933, 7.37915,
+        6.92717, 7.5333, 7.71563, 5.07657, 7.02248, 7.5333, 7.37915, 7.12784,
+        5.45386, 6.28054, 7.24562, 6.55247, 7.71563, 4.88241, 4.0168, 6.23402,
+        7.02248, 6.49185, 7.24562, 7.37915, 6.14701, 4.48088, 7.02248, 7.71563,
+        6.68601, 4.29463, 7.71563, 7.5333, 6.68601, 7.02248, 7.02248, 6.68601,
+        6.38062, 6.92717, 6.38062, 6.76011, 7.71563, 6.28054, 5.43324, 7.24562,
+        7.24562, 4.04695, 6.76011, 5.39324, 7.12784, 7.71563, 6.14701, 7.37915,
+        7.71563, 6.43469, 7.24562, 7.24562, 6.84016, 6.28054, 7.71563, 6.84016,
+        7.24562, 7.71563, 7.71563, 7.37915, 6.14701, 7.24562, 7.5333, 5.92387,
+        5.63618, 6.06697, 7.5333, 7.12784, 8.22645, 4.79246, 7.12784, 7.71563,
+        7.71563, 7.24562, 5.43324, 7.5333, 7.24562, 6.68601, 7.5333, 7.37915,
+        7.5333, 7.37915, 7.37915, 5.5184, 7.71563, 6.14701, 7.37915, 7.12784,
+        7.12784, 6.14701, 6.92717, 7.24562, 4.83643, 7.71563, 7.5333, 7.5333,
+        5.18193, 6.43469, 6.84016, 5.76972, 6.61701, 6.92717, 6.18957, 6.10619,
+        6.92717, 6.55247, 6.92717, 7.37915, 7.24562, 7.71563, 7.02248, 7.71563,
+        7.24562, 6.61701, 7.5333, 7.5333, 5.82856, 7.24562, 7.5333, 7.5333,
+        6.76011, 6.32933, 5.95777, 6.76011, 5.29971, 6.84016, 5.99286, 5.99286,
+        7.37915, 6.84016, 7.12784, 7.37915, 6.76011, 7.5333, 6.18957, 7.37915,
+        7.37915, 7.71563, 7.71563, 7.5333, 7.71563, 6.92717, 7.37915, 7.24562,
+        7.71563, 6.02923, 7.12784, 7.71563, 7.5333, 7.37915, 7.71563, 7.5333,
+        6.76011, 7.24562, 7.71563, 7.5333, 6.32933, 6.10619, 7.37915, 7.37915,
+        6.68601, 7.24562, 5.82856, 5.89108, 5.13541, 6.92717, 7.5333, 6.10619,
+        7.24562, 7.37915, 7.37915, 7.71563, 5.99286, 7.37915, 7.12784, 6.92717,
+        4.79246, 7.37915, 7.37915, 7.5333, 7.71563, 7.93877, 7.24562, 7.71563,
+        7.71563, 7.71563, 7.71563, 7.71563, 7.5333, 7.71563, 5.21419, 6.68601,
+        6.38062, 7.71563, 6.49185, 7.5333, 7.12784, 7.5333, 5.92387, 7.5333,
+        7.24562, 7.37915, 7.71563, 6.68601, 7.5333, 6.55247, 6.61701, 6.92717,
+        5.33608, 7.24562, 5.68748, 6.28054, 6.84016, 7.93877, 7.37915, 6.43469,
+        5.18193, 6.49185, 6.23402, 7.5333, 6.68601, 6.38062, 7.5333, 7.71563,
+        6.84016, 6.68601, 7.71563, 7.71563, 7.71563, 6.76011, 7.02248, 4.58013,
+        6.84016, 7.71563, 7.71563, 7.24562, 6.92717, 6.28054, 7.71563, 7.5333,
+        7.24562, 7.93877, 7.12784, 4.44987, 6.92717, 7.37915, 5.45386, 7.5333,
+        7.5333, 5.6615, 6.55247, 6.76011, 7.71563, 6.32933, 6.23402, 7.37915,
+        6.28054, 5.92387, 6.49185, 6.02923, 7.24562, 7.5333, 6.28054, 6.92717,
+        7.71563, 6.02923, 7.5333, 7.71563, 7.12784, 6.76011, 7.93877, 7.37915,
+        7.5333, 7.5333, 7.5333, 7.5333, 6.43469, 6.18957, 6.49185, 6.68601,
+        7.5333, 7.5333, 7.12784, 7.24562, 7.12784, 5.68748, 6.68601, 7.24562,
+        6.84016, 7.37915, 7.12784, 6.32933, 6.92717, 6.84016, 6.10619, 7.02248,
+        6.84016, 7.5333, 7.37915, 4.82525, 7.12784, 5.63618, 5.28201, 7.5333,
+        7.12784, 7.24562, 5.6615, 4.85916, 7.02248, 7.02248, 6.84016, 7.37915,
+        7.5333, 6.10619, 6.18957, 7.37915, 7.24562, 7.02248, 7.71563, 7.24562,
+        7.71563, 7.5333, 5.99286, 7.71563, 7.71563, 6.10619, 6.49185, 7.24562,
+        7.24562, 6.76011, 7.71563, 6.32933, 7.24562, 7.93877, 4.54594, 7.71563,
+        4.76072, 7.5333, 7.71563, 7.37915, 7.12784, 7.71563, 7.5333, 7.71563,
+        7.12784, 7.02248, 5.68748, 7.12784, 7.71563, 7.71563, 7.37915, 7.5333,
+        6.61701, 7.71563, 7.37915, 7.37915, 7.5333, 7.37915, 7.02248, 5.29971,
+        7.37915, 7.12784, 6.28054, 7.02248, 7.71563, 7.5333, 7.71563, 4.7401,
+        6.76011, 6.76011, 5.76972, 6.76011, 7.12784, 7.71563, 7.5333, 7.71563,
+        6.49185, 6.32933, 7.5333, 7.37915, 7.71563, 7.71563, 7.37915, 7.24562,
+        4.70009, 6.76011, 7.24562, 7.37915, 7.37915, 6.49185, 4.50478, 7.71563,
+        7.5333, 6.28054, 6.06697, 6.02923, 5.26462, 6.10619, 7.37915, 5.021,
+        4.3763, 6.23402, 7.12784, 5.31773, 5.71415, 4.69033, 7.12784, 6.55247,
+        6.92717, 5.63618, 7.5333, 6.61701, 6.23402, 5.63618, 6.92717, 7.71563,
+        7.71563, 7.12784, 7.71563, 7.71563, 8.22645, 7.12784, 6.28054, 6.49185,
+        4.33463, 6.23402, 7.5333, 7.02248, 7.71563, 6.18957, 7.71563, 4.69033,
+        6.38062, 6.38062, 5.68748, 6.68601, 5.07657, 6.02923, 6.68601, 5.47492,
+        7.24562, 6.68601, 6.43469, 7.71563, 6.61701, 7.71563, 7.71563, 6.84016,
+        7.71563, 7.71563, 7.5333, 6.23402, 7.37915, 7.37915, 7.71563, 6.68601,
+        7.71563, 6.49185, 6.68601, 7.37915, 6.38062, 7.71563, 7.24562, 7.37915,
+        5.58739, 5.68748, 6.55247, 7.5333, 7.71563, 7.37915, 6.38062, 7.5333,
+        6.23402, 4.62458, 7.71563, 7.12784, 7.12784, 7.5333, 7.37915, 7.02248,
+        7.12784, 7.02248, 7.93877, 6.92717, 7.5333, 7.02248, 7.71563, 7.37915,
+        7.24562, 6.84016, 7.71563, 6.92717, 6.18957, 3.84027, 6.92717, 3.98273,
+        7.37915, 5.41304, 7.24562, 5.76972, 6.68601, 7.37915, 7.02248, 7.24562,
+        7.37915, 7.37915, 7.37915, 7.37915, 6.43469, 7.24562, 7.71563, 7.37915,
+        7.02248, 6.14701, 7.5333, 7.02248, 7.37915, 7.12784, 6.76011, 6.84016,
+        5.56386, 5.61149, 6.38062, 7.5333, 6.55247, 5.43324, 7.24562, 5.95777,
+        4.33463, 6.18957, 6.55247, 7.24562, 7.5333, 6.84016, 5.07657, 6.06697,
+        6.10619, 6.92717, 7.12784, 5.0346, 7.37915, 7.5333, 7.37915, 7.5333,
+        7.37915, 7.5333, 7.02248, 4.95562, 6.02923, 7.02248, 6.55247, 6.92717,
+        6.92717, 4.6711, 6.61701, 5.74154, 4.12657, 6.76011, 5.95777, 4.08332,
+        6.92717, 4.99433, 7.12784, 5.56386, 6.18957, 7.5333, 5.18193, 6.68601,
+        7.37915, 5.24753, 7.02248, 6.10619, 6.84016, 6.49185, 7.37915, 5.58739,
+        7.02248, 6.92717, 5.85933, 7.71563, 7.5333, 6.84016, 7.24562, 6.43469,
+        7.24562, 6.38062, 7.02248, 7.5333, 7.24562, 7.71563, 5.45386, 7.12784,
+        6.55247, 7.02248, 5.47492, 5.95777, 6.55247, 5.07657, 7.24562, 6.18957,
+        7.71563, 6.43469, 7.24562, 7.5333, 6.49185, 7.71563, 7.12784, 6.32933,
+        5.33608, 7.5333, 7.12784, 7.12784, 7.24562, 6.92717, 7.5333, 6.49185,
+        6.49185, 5.95777, 6.84016, 5.63618, 7.37915, 6.68601, 7.5333, 5.0346,
+        5.82856, 6.38062, 6.92717, 5.26462, 7.71563, 6.32933, 5.61149, 7.37915,
+        6.06697, 7.71563, 7.02248, 5.5184, 6.49185, 6.61701, 7.02248, 6.76011,
+        6.84016, 7.71563, 5.89108, 7.71563,
+      ],
+      c: [
+        -0.2165, -0.931, 0.15793, -0.90991, -0.47755, -0.50161, 2.60354,
+        1.93192, -0.07168, -0.16749, 0.41267, -1.46319, 2.66541, -0.3463,
+        -0.06458, 1.59911, -0.46712, -0.32996, -0.17566, -0.39232, -0.32543,
+        -1.53694, -0.44328, 2.27784, -0.44297, -1.06874, -0.45317, -0.12521,
+        -0.69628, -0.23798, -0.2458, -0.71891, -0.28853, -0.25463, 0.52772,
+        -0.64159, 0.82419, -1.73474, -1.54155, -0.85956, 0.59918, -1.86252,
+        -0.86764, 1.75481, -0.10649, -2.13959, -0.84846, 2.7162, -0.5817,
+        1.65475, 1.34787, -0.8334, -0.62233, 1.82529, -1.92891, 0.1725,
+        -0.60081, -0.22981, 0.32757, 4.3955, -0.60617, -0.71973, -0.13249,
+        -0.89914, 2.46473, -0.42682, -0.15774, -0.22737, 0.79513, 0.95594,
+        0.42199, 3.11419, -2.11652, -0.1256, -0.22709, -0.0773, -0.52616,
+        -0.12579, -0.63017, 1.87891, 2.4106, -0.81567, -0.11831, 1.05175,
+        2.02792, -0.16699, 3.4876, 3.51543, 0.48946, -0.91416, 1.84681, 1.70554,
+        -0.20963, 0.57127, 0.70271, -0.96179, 2.17292, 2.08843, -0.09274,
+        -0.31625, -0.35447, -0.53727, 0.46113, -0.64533, -0.63642, -0.92895,
+        -1.05259, 1.46853, -1.45175, -0.20895, 0.2629, 0.87501, 0.33913,
+        -0.38196, 1.22105, -0.44115, 4.58133, -0.60803, 1.15313, 0.03044,
+        2.26027, -0.68149, -1.58124, 0.95759, 0.17689, -0.43958, 0.87829,
+        -0.32868, -0.28379, 1.73988, -0.28375, 1.86659, -0.41212, -0.53215,
+        -0.21448, -0.36249, -0.5956, -0.24424, 1.99637, 1.9828, -0.48216,
+        -0.74118, 0.50035, -0.41056, -1.45286, 1.2416, -0.31952, -0.79901,
+        2.56871, -0.17495, 0.25285, 0.41752, -0.59299, -0.34805, -0.34885,
+        -0.42825, -2.00731, -0.46673, 0.24687, -0.48278, -0.32639, 1.56879,
+        -0.20469, 4.33541, -0.71932, 0.67439, 0.85208, 1.65882, 0.87643,
+        0.58982, 2.4389, -0.40354, 0.69463, -0.81499, -0.16545, -1.91125,
+        -1.18333, -0.14299, -1.14972, -0.35989, -0.53714, -0.54202, 3.57148,
+        1.43978, 1.43978, -0.13031, -0.29173, -0.71562, -0.52305, 2.01061,
+        0.7129, -0.32409, -0.17441, 1.15745, -0.82059, -0.99034, 1.53048,
+        3.29297, 0.25629, 2.68636, 5.28847, -0.11906, 0.00758, 0.42697,
+        -0.35499, -0.34152, -1.56387, -0.29672, -0.54808, 0.56405, 5.08392,
+        0.64963, -0.15436, 0.66484, 6.10642, -0.63555, -0.04379, 1.00414,
+        -0.51826, -0.42148, 3.30021, 0.5391, 2.16584, -0.56082, -0.46413,
+        -0.24051, -0.17341, 1.70425, 1.87185, -0.49183, 0.54682, -2.44499,
+        3.26657, -0.94296, -1.23949, 1.22654, 1.41104, -0.22193, 1.23839,
+        -0.45739, 0.69465, 0.11905, -0.16954, -0.61486, 0.95263, 1.20341,
+        -0.18819, 2.00061, 0.44012, 3.93511, -0.08687, -0.97979, -1.01144,
+        1.04007, -1.79531, 3.95519, 0.54399, -1.01081, -0.24246, 0.10621,
+        -0.67118, -0.8251, -0.12639, -0.6833, 0.62691, -0.33155, 1.10192,
+        -0.81289, 3.10388, 5.34291, 0.23745, -0.08921, 2.18364, -0.21718,
+        0.35391, -0.46197, 1.95723, 2.09104, 1.56507, 1.80387, -0.19723,
+        0.55869, -0.23907, -3.31491, -0.8998, -0.56488, -0.50141, 0.77797,
+        -0.29328, -0.62625, 2.12701, -0.2167, -0.76859, 2.03144, 1.63097,
+        2.02021, -0.84456, 0.52508, -0.87464, -0.41498, -0.21157, -0.35209,
+        -0.1966, -0.65233, -0.82651, -0.19724, 0.69254, -0.09622, 3.04302,
+        -0.67664, -0.22384, -0.5788, -1.87196, -0.40372, -0.11546, -0.67828,
+        -0.67246, 0.97559, -0.29074, -0.9007, -0.35158, 2.67502, -0.48475,
+        1.41221, -0.90914, 0.15644, -0.2996, -0.26725, -0.55183, -1.22241,
+        -0.14091, 3.53807, -0.64558, -1.8308, -1.04706, -0.84752, -2.28736,
+        -0.10831, 0.4663, 0.38206, -0.26587, 2.45983, 1.85841, -0.26845,
+        -0.79821, -0.7834, 2.4376, -0.7487, -0.45479, -0.92565, -0.91202,
+        -0.95177, 0.58139, 1.69686, 0.76319, -0.48621, -1.05311, -0.26253,
+        -0.72353, -0.18606, -0.47213, 3.58527, -0.72561, -0.07868, -1.08691,
+        -0.69872, 1.61794, 1.21877, 1.47935, 0.82431, 1.46918, 2.24251, 1.9603,
+        1.52024, 1.55757, 2.01601, -0.32683, -1.02006, 0.62511, 1.93257,
+        2.04182, 0.01071, -0.18268, 1.69606, 1.11394, 2.90611, -1.1752,
+        -1.01612, -0.6817, -0.40659, -0.25845, -0.1926, -0.18129, -0.32537,
+        1.90352, -0.20851, 0.24477, -1.14794, -1.00056, -0.45179, -0.42369,
+        0.25814, -0.99188, 1.46843, 1.43669, -1.19267, 0.28033, -0.68821,
+        -0.60944, -0.25075, -0.25608, 0.25306, -1.10824, 0.5739, -0.18987,
+        -0.07859, -0.18781, -0.25537, -1.19097, -0.51482, -0.62022, -0.45213,
+        1.42474, -0.69371, 3.36164, -1.11879, -0.38042, -1.675, -0.70061,
+        0.55902, 0.02506, -0.40785, 0.45724, 1.57739, 0.41279, 1.59609, 0.31002,
+        -0.82309, -0.34964, 3.14764, -0.9231, -0.74243, 1.22815, -0.50321,
+        -0.50683, 5.82922, 3.56963, 3.9376, -0.24406, 0.37934, -0.26886,
+        1.02431, -1.51433, -0.64022, -1.0952, 0.92284, -0.42608, -0.17049,
+        -0.78798, -0.9436, -0.80144, 2.18678, -0.45879, 2.119, -0.14224,
+        0.74536, 4.48815, -0.69318, -0.3087, 1.37, 0.64568, 0.91021, -0.71237,
+        -0.07952, -0.14423, -0.88493, -1.07496, -0.50017, 0.41337, 1.55224,
+        0.13436, 3.91149, 1.11662, -0.24909, -0.37162, -0.39937, 0.63128,
+        -1.09909, -0.47287, -0.4268, -0.81255, -1.32794, -1.04303, -1.29403,
+        -0.90683, -0.91031, -0.57059, -1.03056, 0.65155, -0.72499, 0.40722,
+        0.1629, -0.20154, -0.50386, 2.25602, -1.50409, 1.52484, -0.12862,
+        -1.26784, -0.27608, -0.60676, -0.53687, -1.56995, -0.63745, -1.5471,
+        -0.42779, -0.89351, 0.9671, -0.51374, -1.05498, -0.17862, 1.50569,
+        -0.28524, -0.65808, -0.60775, -0.35045, -0.28309, -0.79523, -1.60276,
+        0.83172, 2.59394, -0.46197, -0.87718, 1.39446, -1.02973, -1.65258,
+        -1.1246, 1.4809, 1.50409, -0.06826, -0.449, -0.45799, -0.66508,
+        -0.28162, 0.15398, 3.80311, -1.02104, -1.0617, -2.52171, 1.76694,
+        -0.00676, -0.00028, -0.43318, 2.52959, -1.05176, -0.25221, -0.3873,
+        -0.64066, 1.7669, -0.29425, 2.25493, -0.17038, -2.45633, -0.55609,
+        -0.27965, -0.26924, -1.19949, -0.25553, 0.7364, -0.2314, -0.36784,
+        0.5685, -1.00937, -0.08351, -0.90415, -1.81841, -0.42241, -1.87061,
+        2.55401, -0.25385, 1.30677, -0.81067, 0.72453, 0.16552, -0.81478,
+        -0.58439, -0.33308, -0.06439, -0.16808, -0.29102, 1.69091, 2.13017,
+        -0.167, -0.40737, -4.13971, -2.49881, -0.17646, -0.15669, 2.33322,
+        1.55539, 0.80587, -1.0053, 3.39774, -0.3842, 3.13342, -0.34338,
+        -0.33188, -0.06789, -0.36932, -0.20094, -0.24192, -0.35996, 0.64551,
+        1.50943, 1.07433, -0.54123, -0.54569, 3.8418, -0.97706, -2.434,
+        -0.26339, -0.12408, -0.41932, -0.33713, -1.42255, -0.19107, 3.02516,
+        0.65636, -0.45721, -0.38584, -0.80116, -0.52368, -0.5026, -1.08143,
+        -0.12785, -0.12677, -0.54637, 0.57239, -0.9402, 0.38957, -0.18732,
+        -0.51544, 0.99405, -0.25765, -0.69898, -0.20126, -1.76297, 1.18085,
+        -0.73112, 0.5593, -0.34656, 4.66686, -0.30551, 0.6651, 2.89347, 1.15508,
+        1.14175, -1.02262, -0.982, 1.14785, -0.36475, 0.21084, -3.37936,
+        3.95528, -0.22722, -0.13668, -0.13366, 1.25151, 1.1113, -0.21313,
+        -0.378, -0.18653, -0.49147, -0.17469, -0.93335, -0.53708, -0.68082,
+        -0.16783, -0.22555, -0.43239, -0.24259, -1.58775, 2.49603, -0.69992,
+        -0.23899, -0.4708, -0.39807, -0.38015, -0.09136, -2.11886, 3.08544,
+        4.81762, -1.55751, 3.82458, 1.61402, 1.18928, 0.29096, -0.18599,
+        -0.92613, -0.32309, 0.32834, 1.45612, 1.14785, 0.72158, 0.40309,
+        -2.1964, 0.76799, 0.56869, -1.67126, -0.21543, -0.86012, -0.18191,
+        0.33078, 0.12967, -0.30424, -2.47474, -0.8955, 2.62725, -1.44497,
+        0.8616, -1.90355, -0.79625, -1.01605, -0.2875, -0.76247, 0.85685,
+        2.46613, -0.4305, 3.66794, -1.03958, -5.44262, -0.43276, 1.73277,
+        1.03398, -1.15861, 1.97524, 0.06206, -0.1837, -3.19296, -0.08003,
+        -0.86499, -0.65384, -1.24138, -0.0208, -0.70466, -0.49059, -0.22824,
+        0.45912, -0.05166, -0.57947, 0.83814, 0.82829, 1.43978, -1.48423,
+        -0.2981, -0.62308, -0.47752, -1.27186, -0.46605, -0.1952, -0.25743,
+        -1.05709, -1.4386, -0.42842, -0.31794, 0.9166, 0.18462, -0.80328,
+        3.01125, 0.9561, 0.62707, -0.00348, 2.22763, -1.57643, 1.03282,
+        -0.38046, -1.2118, 3.22551, 0.87408, -0.66244, -0.41311, 2.29589,
+        -0.0558, 0.10768, -0.19332, -0.92554, -0.19659, 0.1776, 3.34754, 5.2261,
+        1.40137, 1.57698, -0.40916, -0.60324, -0.47365, -0.52019, -0.22886,
+        -0.52687, -2.03388, 1.0467, -0.84861, 0.02925, -0.37735, 1.38184,
+        -1.90249, -0.38424, 0.62867, -0.45526, -0.58552, 1.93107, 0.04543,
+        -0.24468, -0.26244, -0.63465, 1.49563, 1.2908, 2.03463, -0.84852,
+        -1.96712, -0.39882, 1.87057, -0.12156, -0.29233, -0.43176, -0.70985,
+        -0.48614, 0.61538, 1.78962, -0.4755, 0.38166, -0.50752, -0.20373,
+        -0.8393, 2.63077, 1.7746, -0.42849, -0.2354, 4.60565, 2.77895, 1.94866,
+        -0.45344, -1.56087, -0.40072, -0.20768, 1.12345, 0.65229, -0.72488,
+        -0.70562, 2.65428, -0.26211, -0.33814, -0.7026, 0.36771, -0.39031,
+        0.35104, 2.66682, -0.1893, 0.80891, -0.51975, -1.17377, 1.11237,
+        -0.33346, -0.17894, 0.24554, -0.25626, 2.4035, 1.91104, 0.5137,
+        -0.13567, -2.98391, -3.44975, -0.89666, -0.63873, 1.41699, -0.48977,
+        -0.57188, -2.01178, -2.05754, 0.56223, -0.14956, -0.65984, 1.16434,
+        1.35143, -0.17195, -0.32893, 1.6424, 2.55488, 1.48119, 2.18554,
+        -0.37113, 4.5425, -0.65739, 0.20425, -0.6554, -0.23922, -0.35856,
+        -1.35721, 1.63173, -0.40166, 1.33544, -0.41889, 2.57378, -2.20433,
+        2.45777, -0.15629, -0.59289, -0.3366, -0.54065, -0.31074, 2.03446,
+        2.22254, -0.70957, 4.09899, -0.29298, 0.90076, -0.11301, -0.83691,
+        -0.28185, 2.23795, -0.87049, 4.3367, -1.21926, -0.00472, -0.46954,
+        1.27485, 0.06601, 0.15585, 0.39213, -0.27229, 1.08375, 0.025, 0.37059,
+        -0.77384, 1.89241, -0.15843, -0.62808, -0.13215, 0.05597, -0.36333,
+        -0.94583, -0.4701, -1.25431, -0.34989, -0.8248, -0.72776, 2.65807,
+        0.9404, -1.02701, 1.55431, 0.52027, -0.21635, -0.28703, -2.28644,
+        -0.15302, -1.32922, 3.78141, 4.25345, 3.32664, 2.90902, 4.17186,
+        -0.42503, 0.99003, 2.79666, 1.86661, -0.35016, -0.21847, -0.45279,
+        -0.21527, 2.59309, 1.82712, -0.31616, -0.26226, 2.48399, -0.80288,
+        -0.38825, -0.02361, -0.51506, 1.43172, -1.99898, 3.60491, 3.65437,
+        -0.85901, -0.99816, -1.58881, -0.50102, -0.30786, -0.59264, 0.43331,
+        -0.37465, -0.46695, 0.57802, -0.50289, 0.57601, -0.26885, 0.23215,
+        0.07381, -0.08599, 1.62802, 1.4281, -0.59588, -0.1451, -0.51283,
+        2.73792, 0.72557, -0.08546, -0.33946, -0.41575, -0.3052, 3.76221,
+        1.05356, -0.43471, 1.70161, -0.43139, -1.07143, -0.40327, -0.23806,
+        1.73684, -0.43597, -0.69269, 4.66434, -1.99332, -0.85289, 1.24316,
+        2.37856, 0.42473, -0.2254, 1.39152, -0.13187, -2.32715, 0.18798,
+        -0.70787, 1.64002, 4.95027, 3.0459, 0.29601, -0.47832, 2.93849, 0.08957,
+        -0.65317, -0.45599, 0.66606, -0.17489, 1.31359, 1.05956, 1.86993,
+        -0.42253, -1.13953, -1.48061, 4.37896, 2.22287, -0.44458, -0.38686,
+        -0.16449, -0.31, -1.0679, -0.17699, 0.27336, 1.56195, -0.45829,
+        -0.80629, 2.4598, -0.62193, 1.23672, -1.03062, -2.35243, 5.64173,
+        -1.69934, -0.35115, 1.92729, 2.50938, 0.45509, -0.59353, -0.89796,
+        -0.7956, -0.71387, -0.20496, -0.45598, -0.65923, -0.45085, -0.27239,
+        -0.29492, -1.00713, -0.35527, -0.0475, -0.20912, -0.73661, 1.32639,
+        0.51804, -1.66665, 1.44853, -0.13956, -0.42713, -0.48791, 2.51972,
+        2.31051, -0.37213, 2.22114, 0.66985, -0.67742, 2.2912, 0.40768,
+        -0.41892, 0.34041, -0.3448, -0.22642, 5.32483, 4.82401, -0.87045,
+        0.13599, 4.49838, -0.85833, -0.15833, -1.10002, -1.03439, 1.81984,
+        -0.20598, -0.10918, -0.19921, -0.62356, -0.67406, -0.18754, 1.59252,
+        -0.30377, -0.595, -0.50795, -0.75515, -0.4003, 0.56418, -0.80894,
+        0.09896, 1.16918, 0.49707, 0.98327, -2.21987, -0.66433, -0.51718,
+        -0.19871, -0.40861, -0.57895, 0.75503, -0.20673, -0.99453, -0.74201,
+        -0.79199, -0.23751, -0.2394, -0.46176, -0.81037, -0.86176, -0.41195,
+        4.01818, -0.16415, -1.02855, -0.435, -0.40953, -1.26772, 0.277,
+        -0.22338, -2.02837, -0.70144, -0.72651, -0.07684, -0.73398, -0.72351,
+        -0.06781, -0.27182, -0.3573, -0.50405, 0.25147, -0.74968, 1.99866,
+        1.56195, 0.96489, -0.68659, -0.45753, -1.11912, 0.37585, 1.37288,
+        2.29519, -0.07338, 0.72557, -0.26683, -1.06225, 0.57097, 1.3407,
+        3.47026, 2.22861, 1.11578, -0.38714, -0.16898, -1.4725, -0.24585,
+        6.05287, -0.42926, 0.55453, 0.9674, -0.60119, 1.563, -0.08232, -0.33877,
+        -0.57965, -0.81571, 0.43431, -0.34284, 0.27423, 1.74525, -0.37751,
+        2.16992, 0.61092, -0.6846, 3.29114, -1.3754, 0.06933, -0.34348,
+        -0.35897, -1.92486, -0.62511, 0.84178, -0.46658, -0.33704, -0.25301,
+        -0.20876, 2.52729, -0.29383, 3.12651, -0.60149, 1.0838, -1.42498,
+        -0.55202, 0.40067, -0.37514, 2.45665, 2.34429, 1.80601, -0.30517,
+        -0.24337, 1.51633, -0.19994, -0.32193, 0.08077, -2.35127, -0.64703,
+        -0.35043, 0.57, 2.42202, -0.98383, 6.15857, -0.19962, -0.16092, 1.36445,
+        1.58745, -1.43809, -0.68783, -1.09947, -0.72576, -2.25027, -1.1623,
+        0.0801, 0.35922, -0.89774, -0.07642, -1.75793, -0.88665, -0.69299,
+        1.45751, -0.90972, -0.3072, -0.78228, -0.56233, -1.71426, -1.6298,
+        -0.08814, -0.2379, -0.49535, 0.39663, -0.28034, -0.34306, 0.43185,
+        -0.7866, 0.11675, 2.2855, -1.39399, -0.5775, -0.34843, -0.37821,
+        -1.21976, 0.91324, -1.35638, 1.09518, -1.06263, -1.40673, -0.74261,
+        -0.8878, 3.52863, 2.89095, -0.54902, -0.49971, -0.84453, 1.87621,
+        -0.24989, -0.5185, 0.61811, 0.06214, -0.12064, -0.35504, 0.34231,
+        -0.57438, -0.55701, -0.32085, -0.7649, 0.07954, -0.79646, -0.37479,
+        1.29124, 0.35128, -0.25192, -0.01986, 3.7449, -0.3426, -0.2147,
+        -1.21999, -0.90777, 2.78059, -0.97772, 0.34813, -0.38114, 0.95963,
+        -0.30869, -1.32565, 8.69036, 0.78172, 0.87361, 2.90645, -1.37539,
+        1.56195, -0.5719, 2.07748, 1.64948, -0.21375, -0.74602, -0.26396,
+        -0.66891, -0.26173, -0.53682, 0.48801, 1.69091, 0.42091, 2.22384,
+        1.77402, -0.56048, 0.56813, 1.08835, -0.48506, 4.50898, -0.56229,
+        1.31898, 1.05172, 4.21086, -0.28806, 0.08172, -0.37563, 0.93137,
+        -0.86929, 0.7408, 1.55978, 1.43803, 0.44979, -0.94482, 0.60482, 4.7888,
+        -0.32118, 0.162, -0.64853, -0.95738, 4.2688, 1.38812, -0.09271, 2.37298,
+        -0.76568, -0.30475, -0.66167, -0.88249, -0.48517, 1.41169, -1.63577,
+        0.21384, 0.33854, 4.47071, 1.41609, -0.81272, -1.61071, -1.02308,
+        -1.0797, -0.92897, -0.42155, -2.75742, 0.74681, -0.30098, -0.28041,
+        -0.03463, -0.98734, -0.10676, -0.88248, -0.34553, 1.55648, 0.2615,
+        2.72299, 3.26363, 4.11745, -1.92961, -1.24799, -1.45165, -1.78822,
+        -0.28776, -0.76287, -2.15955, -0.89564, -2.10321, -0.53962, -1.01549,
+        1.10222, -0.40274, 5.0718, -0.37069, -0.41053, 0.85893, 0.06048,
+        -0.50179, -0.55833, -1.00821, -0.2352, 3.93503, -0.46971, 1.81288,
+        0.41474, -0.2201, -0.38252, -0.62636, 1.85098, -1.08261, 1.12762,
+        2.36595, 1.93496, 0.10201, -0.16983, 0.48787, 5.88094, -0.29507,
+        -0.9202, -0.40217, 0.02244, 3.27095, -0.61749, -1.57688, -0.70707,
+        -1.19818, -0.12059, -1.08877, -0.23699, -0.54448, -0.48665, -0.37757,
+        1.48363, 0.98192, -0.75996, -0.2511, -0.26697, 2.08067, -0.45182,
+        -0.44138, -0.14199, 2.47074, 3.5144, 2.66162, 0.18102, -0.02473,
+        0.13454, -0.45708, -0.38465, -1.90984, -0.90078, 1.5919, -0.82223,
+        -0.86788, -0.07283, -0.57616, -0.93289, -0.33056, -1.34245, -0.31632,
+        -0.12404, -0.8068, 1.7703, 0.41963, 1.40192, 1.96244, 0.59723, -0.31443,
+        -2.46032, 1.02118,
+      ],
+      b: -2.86148,
+      s: [
+        "a",
+        "an",
+        "and",
+        "are",
+        "as",
+        "at",
+        "be",
+        "been",
+        "being",
+        "but",
+        "by",
+        "can",
+        "did",
+        "do",
+        "does",
+        "don't",
+        "for",
+        "from",
+        "he",
+        "her",
+        "him",
+        "his",
+        "i",
+        "if",
+        "in",
+        "is",
+        "it",
+        "it's",
+        "its",
+        "just",
+        "me",
+        "my",
+        "no",
+        "nor",
+        "not",
+        "now",
+        "of",
+        "on",
+        "or",
+        "our",
+        "she",
+        "should",
+        "so",
+        "than",
+        "that",
+        "the",
+        "their",
+        "them",
+        "then",
+        "these",
+        "they",
+        "this",
+        "those",
+        "to",
+        "too",
+        "us",
+        "very",
+        "was",
+        "we",
+        "were",
+        "will",
+        "with",
+        "you",
+        "your",
+      ],
+    };
+
+    const stop = new Set(MODEL.s);
+    const vocab = MODEL.v;
+    const idf = MODEL.i;
+    const coef = MODEL.c;
+    const intercept = MODEL.b;
+
+    function cleanTokenize(raw) {
+      let text = raw.toLowerCase();
+      text = text.replace(/https?:\/\/\S+|www\.\S+/g, " ");
+      text = text.replace(/\S+@\S+/g, " ");
+      text = text.replace(/\d+/g, " ");
+      text = text.replace(/[!"#$%&'()*+,\-./:;<=>?@\[\]^_`{|}~]/g, " ");
+      const toks = text.split(/\s+/).filter(Boolean);
+      return toks.filter((w) => !stop.has(w) && w.length > 1);
+    }
+
+    function predict(raw) {
+      const tokens = cleanTokenize(raw);
+      const counts = {};
+      tokens.forEach((t) => {
+        if (vocab.hasOwnProperty(t)) counts[t] = (counts[t] || 0) + 1;
+      });
+      const comps = {}; // word -> raw tfidf (before norm)
+      let sumSq = 0;
+      Object.keys(counts).forEach((w) => {
+        const idx = vocab[w];
+        const val = counts[w] * idf[idx];
+        comps[w] = val;
+        sumSq += val * val;
+      });
+      const norm = Math.sqrt(sumSq) || 1;
+      let z = intercept;
+      const wordContrib = {};
+      Object.keys(comps).forEach((w) => {
+        const idx = vocab[w];
+        const normalized = comps[w] / norm;
+        const contrib = normalized * coef[idx];
+        z += contrib;
+        wordContrib[w] = (wordContrib[w] || 0) + contrib;
+      });
+      const prob = 1 / (1 + Math.exp(-z));
+      return { prob, wordContrib };
+    }
+
+    function escapeHtml(s) {
+      return s
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    function renderHighlight(raw, wordContrib) {
+      const rawWords = raw.split(/(\s+)/); // keep whitespace tokens
+      const html = rawWords
+        .map((w) => {
+          if (/^\s+$/.test(w) || w.length === 0) return w;
+          const cleaned = w.toLowerCase().replace(/[^a-z']/g, "");
+          const c = wordContrib[cleaned];
+          if (c === undefined) return escapeHtml(w);
+          let cls = "";
+          const mag = Math.abs(c);
+          if (c > 0) cls = mag > 0.35 ? "pos2" : "pos1";
+          else cls = mag > 0.35 ? "neg2" : "neg1";
+          return `<span class="tok ${cls}">${escapeHtml(w)}</span>`;
+        })
+        .join("");
+      return html;
+    }
+
+    const root = document.getElementById("spam-scanner-root");
+    const input = root.querySelector("#ssInput");
+    const btn = root.querySelector("#ssScanBtn");
+    const resultEl = root.querySelector("#ssResult");
+    const stampEl = root.querySelector("#ssStamp");
+    const labelEl = root.querySelector("#ssLabel");
+    const pctEl = root.querySelector("#ssPct");
+    const gaugeEl = root.querySelector("#ssGauge");
+    const highlightEl = root.querySelector("#ssHighlight");
+
+    function runScan() {
+      const raw = input.value.trim();
+      if (!raw) return;
+      const { prob, wordContrib } = predict(raw);
+      const isSpam = prob >= 0.5;
+      const pct = Math.round(prob * 1000) / 10;
+
+      resultEl.classList.add("show");
+      stampEl.classList.remove("settle", "spam", "ham");
+      void stampEl.offsetWidth; // reflow to restart animation
+      stampEl.textContent = isSpam ? "SPAM" : "HAM";
+      stampEl.classList.add(isSpam ? "spam" : "ham");
+      requestAnimationFrame(() => stampEl.classList.add("settle"));
+
+      labelEl.textContent = isSpam
+        ? "Spam - Spam Massege"
+        : "HAM — Normal Massege";
+      pctEl.textContent = pct + "%";
+      gaugeEl.style.width = pct + "%";
+      gaugeEl.className = "gauge-fill " + (isSpam ? "spam" : "ham");
+
+      highlightEl.innerHTML = renderHighlight(raw, wordContrib);
+    }
+
+    btn.addEventListener("click", runScan);
+    root.querySelectorAll(".chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        input.value = chip.getAttribute("data-msg");
+        runScan();
+      });
+    });
+
+    // run once on load with the default example
+    runScan();
+  })();
+</script>
