@@ -1,20 +1,3 @@
-"""
-Spam Email Detector — Desktop GUI (Tkinter)
-=============================================
-واجهة سطح مكتب لكاشف الرسائل المزعجة، بتستخدم نفس الموديل المحفوظ
-(spam_detector_pipeline.joblib) اللي اتدرب في النوتبوك بالظبط — نفس النتائج 100%.
-
-طريقة التشغيل:
-    1) تأكد إن المكتبات متثبتة:
-       pip install scikit-learn joblib nltk
-
-    2) حط ملف الموديل "spam_detector_pipeline.joblib" في نفس فولدر السكريبت ده
-       (أو غيّر MODEL_PATH تحت).
-
-    3) شغّل:
-       python spam_detector_desktop.py
-"""
-
 import re
 import string
 import tkinter as tk
